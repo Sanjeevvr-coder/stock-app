@@ -1,0 +1,61 @@
+name: Update stock data and publish app
+
+on:
+  schedule:
+    - cron: "0 11 * * 1-5"   # 16:30 IST, Monday to Friday
+  workflow_dispatch:          # "Run workflow" button
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install packages
+        run: pip install yfinance pandas
+
+      - name: Download data (keeps old data if it fails)
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: python screener.py
+
+      - name: Build pages from saved data
+        run: python screener.py --build-only
+
+      - name: Save new data to the repository
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add screener.json
+          git diff --cached --quiet || git commit -m "Data update $(date -u +%Y-%m-%d)"
+          git push || true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: mobile
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scalping helper</title>
+<meta name="claude:search" content="A stock trade planner and journal for Indian equity (cash segment) trades, in Kannada. Enter a stock's entry price to get the sell target, stop-loss, quantity sized to a risk limit, breakeven after brokerage, STT and GST, and net profit or loss, with a pre-trade checklist. A journal tracks each trade and shows win rate, average win and loss, expectancy and daily net bars, and warns at the daily loss limit. Black and white Groww-style colours with green gains and orange-red losses with a price ladder.">
+<!--PWA-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--bg2:light-dark(#f7f8fa,#1e1f22);--bg3:light-dark(#eef0f4,#27282c);--line:light-dark(#e3e4e8,#2e2f33);--ink:light-dark(#2b2e3d,#ffffff);--mut:light-dark(#5c5f6e,#b9bcc4);--rose:#eb5b3c;--dusk:#5367ff;--up:#00b386;--acc:#00b386;--on:#ffffff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font:16px/1.55 Inter,"Noto Sans Kannada",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-inline:max(5vw,16px)}
+nav .scroll{scrollbar-width:none;display:flex;gap:4px;max-width:1240px;margin:0 auto}
+nav a{flex:none;color:var(--mut);text-decoration:none;padding:12px 10px;font-size:15px;font-weight:500}
+nav a:hover,nav a:focus-visible{color:var(--ink)}
+h1{font:500 clamp(32px,5vw,52px)/1.05 "Inter Tight","Noto Sans Kannada",sans-serif;margin:0 0 8px}
+h2{font:500 clamp(22px,3vw,30px)/1.15 "Inter Tight","Noto Sans Kannada",sans-serif;margin:0 0 16px}
+h3{font:500 17px/1.3 Inter,"Noto Sans Kannada",sans-serif;margin:0 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+.mut{color:var(--mut)}
+.small{font-size:14px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(20px,3vw,44px);margin-top:20px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.fm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;align-content:start}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.full{grid-column:1/-1}
+textarea{font:14px/1.4 ui-monospace,Consolas,monospace;resize:vertical}
+input,select,textarea{font:16px Inter,"Noto Sans Kannada",sans-serif;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+input.hot{border-color:var(--acc);font-size:20px;font-weight:500}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 auto}
+button{font:500 15px Inter,"Noto Sans Kannada",sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);cursor:pointer}
+button.on,button.pri{background:var(--acc);color:var(--on);border-color:var(--acc)}
+button.ghost{background:none}
+button:disabled{opacity:.4;cursor:default}
+.ticket{background:var(--bg2);border-radius:14px;padding:clamp(16px,2.5vw,28px)}
+.legs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px}
+@media(max-width:480px){.legs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.legs div span{display:block;font-size:14px;color:var(--mut)}
+.legs div b{display:block;font:500 clamp(28px,4vw,44px)/1.1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.legs div i{font-style:normal;font-size:14px}
+.rose{color:var(--rose)}.upc{color:var(--up)}
+.sub{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:15px}
+.sub b{font-weight:500}
+.verdict{margin:16px 0 0;padding:12px 14px;border-radius:10px;background:var(--bg3);border-left:4px solid var(--up)}
+.verdict.bad{border-left-color:var(--rose)}
+.ladder{position:relative;height:118px;margin:26px 8px 4px}
+.ladder .axis{position:absolute;left:0;right:0;top:57px;height:4px;border-radius:2px;background:var(--line)}
+.ladder .zone{position:absolute;top:55px;height:8px;border-radius:4px}
+.tick{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-size:14px;font-weight:500;white-space:nowrap}
+.tick i{display:block;width:2px;height:22px;margin:4px auto 0;background:currentColor}
+.tick.lo{top:65px}.tick.lo i{margin:0 auto 4px}
+.tick b{font:500 15px "Inter Tight",sans-serif;display:block}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.sec{background:var(--bg2)}
+.sec input,.sec select,.sec button:not(.on):not(.pri){background:var(--bg)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(20px,3vw,44px)}
+.chk{display:grid;gap:8px}
+.ci{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--bg2)}
+.tag{display:inline-block;font-size:13px;font-weight:500;padding:1px 8px;border-radius:10px;margin-left:6px;background:var(--up);color:var(--on)}
+.tag.w{background:var(--dusk);color:var(--on)}
+td small{display:block;color:var(--mut);font-size:13px;max-width:16em;white-space:normal}
+.ci input{width:22px;height:22px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--acc)}
+.ci .dot{flex:none;width:22px;height:22px;border-radius:50%;margin-top:2px;display:grid;place-items:center;font-size:13px;font-weight:500;color:var(--on)}
+.ci .ok{background:var(--up)}.ci .no{background:var(--rose)}
+.ci label{display:block;color:var(--ink);font-size:15px}
+.go{margin-top:14px;padding:14px 16px;border-radius:10px;font-weight:500;font-size:17px}
+.go.y{background:var(--up);color:var(--on)}.go.n{background:var(--rose);color:var(--on)}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) 5.5em;gap:12px;align-items:center;font-size:14px}
+.row .bar{height:12px;border-radius:6px;background:var(--dusk)}
+.row em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.logf{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;align-items:end;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500;font-size:14px;color:var(--mut)}
+td button{min-height:36px;padding:4px 10px;font-size:14px}
+.stop{display:none;margin:0 0 16px;padding:16px;border-radius:10px;background:var(--rose);color:var(--on);font-weight:600}
+.stop.show{display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:18px 24px;margin:8px 0 20px}
+.kpis span{display:block;font-size:14px;color:var(--mut)}
+.kpis b{font:500 clamp(26px,3.4vw,38px)/1.1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.days{display:grid;gap:6px}
+.day{display:grid;grid-template-columns:5.5em minmax(0,1fr) minmax(0,1fr) 6em;align-items:center;gap:0;font-size:14px}
+.day .l{display:flex;justify-content:flex-end}.day .r{display:flex}
+.day .l i,.day .r i{display:block;height:14px}
+.day .l i{background:var(--rose);border-radius:4px 0 0 4px}.day .r i{background:var(--up);border-radius:0 4px 4px 0}
+.day em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.day .r{border-left:1px solid var(--mut)}
+.insight{padding:14px 16px;border-radius:10px;background:var(--bg3);margin-bottom:16px}
+ul,ol{margin:0;padding-left:1.25em}li{margin-bottom:8px}
+.scroll{overflow-x:auto}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:500;display:none;z-index:9}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav><div class="scroll"><a href="#plan">Trade plan</a><a href="#stocks">Stocks ಹುಡುಕಿ</a><a href="#check">Checklist</a><a href="#journal">Journal</a><a href="#stats">ಫಲಿತಾಂಶ</a><a href="#rules">ನಿಯಮಗಳು</a></div></nav>
+
+<section class="band" id="plan">
+<div class="wrap">
+<button class="pri" id="inst" type="button" hidden>Phone ನಲ್ಲಿ App install ಮಾಡಿ</button>
+
+<div class="grid">
+<div class="fm">
+  <div class="seg full" role="group" aria-label="Preset">
+    <button type="button" data-pre="0">Scalp 1% / 0.5%</button>
+    <button type="button" data-pre="1">Scalp 0.6% / 0.3%</button>
+    <button type="button" data-pre="2">Swing 5% / 2.5%</button>
+  </div>
+  <div class="seg full" role="group" aria-label="Trade type">
+    <button type="button" id="tI">Intraday</button>
+    <button type="button" id="tD">Delivery</button>
+    <button type="button" id="dL">Buy ಮೊದಲು</button>
+    <button type="button" id="dS">Sell ಮೊದಲು</button>
+  </div>
+  <label>Stock<input id="name" type="text" autocapitalize="characters" placeholder="ಉದಾ: TATASTEEL"></label>
+  <label>Entry price (₹)<input id="ent" class="hot" type="number" inputmode="decimal" min="0" step="0.05"></label>
+  <label>Target %<input id="tp" type="number" inputmode="decimal" min="0.05" step="0.05"></label>
+  <label>Target price (₹)<input id="tgP" type="number" inputmode="decimal" min="0" step="0.05"></label>
+  <label>Stop-loss %<input id="sp" type="number" inputmode="decimal" min="0.05" step="0.05"></label>
+  <label>Stop-loss price (₹)<input id="slP" type="number" inputmode="decimal" min="0" step="0.05"></label>
+  <label>Capital (₹)<input id="cap" type="number" inputmode="decimal" min="0" step="1000"></label>
+  <label>Quantity <span id="qm" class="small"></span><input id="qty" type="number" inputmode="numeric" min="1" step="1"></label>
+  <label>Risk / trade (%)<input id="risk" type="number" inputmode="decimal" min="0.1" step="0.1"></label>
+  <label>ದಿನದ max loss (%)<input id="dml" type="number" inputmode="decimal" min="0.1" step="0.1"></label>
+</div>
+
+<div>
+  <div class="ticket">
+    <div class="legs">
+      <div><span id="lb1">ಖರೀದಿ</span><b id="oE">–</b><i id="oQ" class="mut"></i></div>
+      <div><span id="lb2">ಮಾರಾಟ (target)</span><b id="oT" class="upc">–</b><i id="oTn" class="upc"></i></div>
+      <div><span>Stop-loss</span><b id="oS" class="rose">–</b><i id="oSn" class="rose"></i></div>
+    </div>
+    <div class="ladder" id="lad" aria-hidden="true"></div>
+    <div class="sub">
+      <span>Breakeven <b id="oB">–</b></span>
+      <span>Risk : Reward <b id="oR">–</b></span>
+      <span>Charges <b id="oC">–</b></span>
+      <span>ಬೇಕಾದ win rate <b id="oW">–</b></span>
+    </div>
+    <div class="verdict" id="ver"></div>
+    <div class="acts">
+      <button class="pri" id="toJ" type="button">Trade ಆಯಿತು: Journal ಗೆ</button>
+      <button id="cp" type="button">Plan copy ಮಾಡಿ</button>
+      <button class="ghost" id="qa" type="button">Auto quantity</button>
+    </div>
+  </div>
+  <p class="small" style="margin-top:12px">ಮೊದಲೇ ತುಂಬಿರುವ ಸಂಖ್ಯೆಗಳು ಉದಾಹರಣೆ. ಈ app ಬೆಲೆ ಎಲ್ಲಿಗೆ ಹೋಗುತ್ತದೆ ಎಂದು ಹೇಳಲ್ಲ; ನಿಮ್ಮ entry ಗೆ ಲೆಕ್ಕ ಮತ್ತು ಶಿಸ್ತು ಕೊಡುತ್ತದೆ.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band sec" id="stocks">
+<div class="wrap">
+  <h2>ದಿನಕ್ಕೆ 1–2%+ ಚಲಿಸುವ, ಹೆಚ್ಚು volume ಇರುವ stocks</h2>
+  <p class="mut" id="sHead"></p>
+  <div class="logf" style="margin-top:16px">
+    <label>ಹುಡುಕಿ<input id="fQ" type="search" placeholder="ಹೆಸರು ಅಥವಾ symbol"></label>
+    <label>ದಿನದ ಚಲನೆ ಕನಿಷ್ಠ %<input id="fMin" type="number" inputmode="decimal" step="0.1" min="0"></label>
+    <label>ದಿನದ ಚಲನೆ ಗರಿಷ್ಠ %<input id="fMax" type="number" inputmode="decimal" step="0.1" min="0"></label>
+    <label>ವಹಿವಾಟು ಕನಿಷ್ಠ (₹ ಕೋಟಿ)<input id="fTv" type="number" inputmode="numeric" step="50" min="0"></label>
+    <label>Sort<select id="fS"><option value="avg">Backtest: ಪ್ರತಿ trade ಸರಾಸರಿ</option><option value="win">Backtest: win rate</option><option value="rng">ದಿನದ ಚಲನೆ</option><option value="up1">1%+ ಏರಿದ ದಿನಗಳು</option><option value="tv">ವಹಿವಾಟು</option></select></label>
+    <button type="button" id="fR" class="ghost">Filter reset</button>
+  </div>
+  <p class="small" id="sCount"></p>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>Stock</th><th>ಬೆಲೆ</th><th>ದಿನದ ಚಲನೆ</th><th>1%+ ಏರಿದ ದಿನ</th><th>ವಹಿವಾಟು ₹ ಕೋಟಿ</th><th>Backtest win</th><th>ಪ್ರತಿ trade ಸರಾಸರಿ</th><th></th></tr></thead>
+    <tbody id="sBody"></tbody>
+  </table>
+  </div>
+  <details style="margin-top:16px"><summary class="small" style="cursor:pointer;min-height:44px;display:flex;align-items:center">ಈ ಸಂಖ್ಯೆಗಳ ಅರ್ಥ ಮತ್ತು ಮಿತಿಗಳು</summary>
+  <ul class="small" style="margin-top:8px">
+    <li><b>ದಿನದ ಚಲನೆ:</b> ಕೊನೆಯ 60 ದಿನಗಳ ಸರಾಸರಿ (High − Low) ÷ ಹಿಂದಿನ close.</li>
+    <li><b>1%+ ಏರಿದ ದಿನ:</b> open ಗಿಂತ 1% ಮೇಲೆ ಹೋದ ದಿನಗಳ %. ಹೆಚ್ಚಿದ್ದರೆ ನಿಮ್ಮ 1% target ಸಿಗುವ ಸಾಧ್ಯತೆ ಹೆಚ್ಚು.</li>
+    <li><b>ವಹಿವಾಟು:</b> ದಿನದ ಸರಾಸರಿ traded value. ಹೆಚ್ಚಿದ್ದರೆ spread ಕಡಿಮೆ, order ಸುಲಭವಾಗಿ ಆಗುತ್ತದೆ.</li>
+    <li><b>Backtest:</b> ಕೊನೆಯ ~60 ದಿನ ಪ್ರತಿದಿನ 9:30 ಕ್ಕೆ ₹2 ಲಕ್ಷದ ಖರೀದಿ, +1% target, −0.5% SL, 3:00 ಕ್ಕೆ exit, 5-ನಿಮಿಷದ data ಮೇಲೆ, Groww intraday charges ಕಳೆದು. ಒಂದೇ 5-ನಿಮಿಷದಲ್ಲಿ ಎರಡೂ ತಲುಪಿದರೆ SL ಎಂದು ಎಣಿಸಲಾಗಿದೆ.</li>
+    <li>ಇದು ಹಿಂದಿನ data ಮಾತ್ರ. 60 ದಿನ ಲಾಭ ಕೊಟ್ಟ stock ಮುಂದೆಯೂ ಕೊಡುತ್ತದೆ ಎಂಬ guarantee ಇಲ್ಲ. ಇದು ಖರೀದಿ ಸಲಹೆ ಅಲ್ಲ; trade ಮಾಡಲು ಯೋಗ್ಯ ರೀತಿಯಲ್ಲಿ ಚಲಿಸುವ stocks ಪಟ್ಟಿ ಮಾತ್ರ.</li>
+    <li>Data: Yahoo Finance; ಪಟ್ಟಿ: Nifty 100 (niftyindices.com).</li>
+  </ul></details>
+</div>
+</section>
+
+<section class="band" id="check">
+<div class="wrap two">
+<div>
+  <h2>Trade ಮೊದಲು checklist</h2>
+  <div class="chk" id="chk"></div>
+  <div class="go" id="go"></div>
+</div>
+<div>
+  <h2>Groww ನಲ್ಲಿ order ಹಾಕುವ ಕ್ರಮ</h2>
+  <ol id="steps"></ol>
+  <p class="small">Groww app ನ menu ಹೆಸರುಗಳು version ಪ್ರಕಾರ ಸ್ವಲ್ಪ ಬೇರೆ ಇರಬಹುದು.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="journal">
+<div class="wrap">
+  <h2>Journal: ಇಂದಿನ trades</h2>
+  <div class="stop" id="stop">ಇಂದಿನ max loss ತಲುಪಿದೆ. ಇಂದು trading ನಿಲ್ಲಿಸಿ, ನಾಳೆ ಹೊಸದಾಗಿ ಶುರು ಮಾಡಿ.</div>
+  <form class="logf" id="lf" autocomplete="off">
+    <label>Stock<input id="lN" type="text" autocapitalize="characters"></label>
+    <label>Type<select id="lT"><option value="i">Intraday</option><option value="d">Delivery</option></select></label>
+    <label>Buy price<input id="lB" type="number" inputmode="decimal" step="0.05" min="0"></label>
+    <label>Sell price<input id="lS" type="number" inputmode="decimal" step="0.05" min="0"></label>
+    <label>Qty<input id="lQ" type="number" inputmode="numeric" step="1" min="1"></label>
+    <label>ದಿನಾಂಕ<input id="lD" type="date"></label>
+    <button class="pri" type="submit">ಸೇರಿಸಿ</button>
+  </form>
+  <div class="kpis">
+    <div><span>ಇಂದಿನ trades</span><b id="dT">0</b></div>
+    <div><span>ಇಂದು gross</span><b id="dG">₹0</b></div>
+    <div><span>ಇಂದು charges</span><b id="dC">₹0</b></div>
+    <div><span>ಇಂದು ನಿವ್ವಳ</span><b id="dN">₹0</b></div>
+    <div><span>Max loss ಮಿತಿ</span><b id="dL2">₹0</b></div>
+  </div>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>Stock</th><th>ದಿನಾಂಕ</th><th>Type</th><th>Qty</th><th>Buy</th><th>Sell</th><th>Charges</th><th>ನಿವ್ವಳ</th><th></th></tr></thead>
+    <tbody id="tbd"></tbody>
+  </table>
+  </div>
+  <p class="small" id="empty" style="margin-top:12px">ಇನ್ನೂ trades ಇಲ್ಲ. ಪ್ರತಿ trade ಮುಗಿದ ತಕ್ಷಣ ಇಲ್ಲಿ ಸೇರಿಸಿ, ಅಥವಾ ಮೇಲಿನ "Journal ಗೆ" button ಒತ್ತಿ.</p>
+  <div class="acts">
+    <button class="ghost" id="undo" type="button">ಕೊನೆಯ ಬದಲಾವಣೆ undo</button>
+    <button class="ghost" id="more" type="button">ಹಳೆಯ trades ತೋರಿಸಿ</button>
+    <button class="ghost" id="csv" type="button">ಎಲ್ಲಾ trades copy (CSV)</button>
+  </div>
+  <details id="bk" style="margin-top:20px">
+    <summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500">Backup / Restore (trades ಸುರಕ್ಷಿತವಾಗಿಡಲು)</summary>
+    <p class="small" style="margin-top:8px">ನಿಮ್ಮ trades ಈ browser ನಲ್ಲಿ ಮಾತ್ರ ಇರುತ್ತವೆ. ವಾರಕ್ಕೊಮ್ಮೆ Backup copy ಮಾಡಿ WhatsApp "Message yourself" ಅಥವಾ notes ನಲ್ಲಿ ಉಳಿಸಿ. ಬೇರೆ browser ಅಥವಾ phone ನಲ್ಲಿ ಅದನ್ನು ಕೆಳಗೆ paste ಮಾಡಿ Restore ಒತ್ತಿ.</p>
+    <div class="acts">
+      <button class="pri" id="bkC" type="button">Backup copy ಮಾಡಿ</button>
+      <button id="bkD" type="button">Backup file download</button>
+    </div>
+    <label style="margin-top:14px">Restore: backup text ಇಲ್ಲಿ paste ಮಾಡಿ<textarea id="bkT" rows="4" spellcheck="false"></textarea></label>
+    <div class="acts">
+      <button id="bkR" type="button">Restore (ಹಳೆಯ trades ಜೊತೆ ಸೇರಿಸಿ)</button>
+      <label class="ghost" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--ink);font-weight:500">Backup file ಆರಿಸಿ<input id="bkF" type="file" accept=".txt,.json,application/json,text/plain" style="display:none"></label>
+    </div>
+  </details>
+</div>
+</section>
+
+<section class="band sec" id="stats">
+<div class="wrap">
+  <h2>ನಿಮ್ಮ ವಿಧಾನ ಕೆಲಸ ಮಾಡುತ್ತಿದೆಯೇ?</h2>
+  <div class="seg" role="group" aria-label="Range" style="max-width:420px;margin-bottom:16px">
+    <button type="button" id="rM">ಈ ತಿಂಗಳು</button>
+    <button type="button" id="rA">ಎಲ್ಲಾ</button>
+  </div>
+  <div class="insight" id="ins"></div>
+  <div class="kpis">
+    <div><span>Trades</span><b id="sT">0</b></div>
+    <div><span>Win rate</span><b id="sW">–</b></div>
+    <div><span>ಸರಾಸರಿ ಲಾಭ</span><b id="sAW" class="upc">–</b></div>
+    <div><span>ಸರಾಸರಿ ನಷ್ಟ</span><b id="sAL" class="rose">–</b></div>
+    <div><span>ಪ್ರತಿ trade ಸರಾಸರಿ</span><b id="sE">–</b></div>
+    <div><span>ಕೊಟ್ಟ charges</span><b id="sC">–</b></div>
+    <div><span>ಒಟ್ಟು ನಿವ್ವಳ</span><b id="sN">–</b></div>
+  </div>
+  <h3>ದಿನವಾರು ನಿವ್ವಳ (ಕೊನೆಯ 15 ದಿನ)</h3>
+  <div class="days" id="days"></div>
+</div>
+</section>
+
+<section class="band" id="rules">
+<div class="wrap two">
+<div>
+  <h2>ನಿಮ್ಮ ನಿಯಮಗಳು</h2>
+  <ul id="rl"></ul>
+</div>
+<div>
+  <h2>ಈ trade ನ charges</h2>
+  <div class="rows" id="brk"></div>
+  <p class="small" style="margin-top:14px">Groww NSE equity (cash) ದರಗಳ ಅಂದಾಜು: brokerage ₹20 ಅಥವಾ 0.1% (ಕಡಿಮೆಯದು, ಕನಿಷ್ಠ ₹5) ಪ್ರತಿ order; STT intraday 0.025% sell, delivery 0.1% ಎರಡೂ ಕಡೆ; exchange 0.00297%; SEBI 0.0001%; stamp 0.003% / 0.015% buy; GST 18%; delivery DP ~₹20. ದರಗಳು ಬದಲಾಗಬಹುದು. Stocks ಮಾತ್ರ, F&O ಇಲ್ಲ. ಇದು ಲೆಕ್ಕದ tool, ಹೂಡಿಕೆ ಸಲಹೆ ಅಲ್ಲ.</p>
+</div>
+</div>
+</section>
+<div class="toast" id="toast" role="status"></div>
+<script id="sdata" type="application/json">__SDATA__</script>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const inr=n=>(n<0?'−':n>0?'+':'')+'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN');
+const inrA=n=>'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN');
+const px=n=>'₹'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const r05=x=>Math.round(x*20)/20;
+const esc=v=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2200)};
+
+function charges(type,bv,sv){
+  const br=v=>v>0?Math.min(20,Math.max(5,v*0.001)):0;
+  const brk=br(bv)+br(sv);
+  const stt=type==='i'?sv*0.00025:(bv+sv)*0.001;
+  const exc=(bv+sv)*0.0000297, sebi=(bv+sv)*0.000001;
+  const stamp=bv*(type==='i'?0.00003:0.00015);
+  const gst=0.18*(brk+exc+sebi);
+  const dp=type==='d'&&sv>0?20:0;
+  const parts={Brokerage:brk,STT:stt,'Exchange fee':exc,GST:gst,'Stamp duty':stamp,'SEBI fee':sebi};
+  if(dp)parts['DP charge']=dp;
+  return {parts,total:brk+stt+exc+sebi+stamp+gst+dp};
+}
+const tradeNet=(t,b,s,q)=>(s-b)*q-charges(t,b*q,s*q).total;
+function net(dir,type,ent,exit,q){return dir==='L'?tradeNet(type,ent,exit,q):tradeNet(type,exit,ent,q)}
+function solve(dir,type,ent,q,goal){
+  let lo=ent*0.5,hi=ent*1.5;
+  for(let i=0;i<80;i++){const m=(lo+hi)/2,v=net(dir,type,ent,m,q);if((dir==='L')===(v<goal))lo=m;else hi=m;}
+  return (lo+hi)/2;
+}
+
+/* state */
+const KEY='scalp-helper-v2';
+let st={type:'i',dir:'L',name:'',ent:400,tp:1,sp:0.5,cap:200000,qty:null,risk:1,dml:2,maxT:3,log:[],chk:{d:'',v:{}},range:'m'};
+try{
+  const o=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(o)st={...st,...o};
+  else{const v1=JSON.parse(localStorage.getItem('scalp-helper-v1')||'null');
+    if(v1){st.cap=v1.cap||st.cap;st.risk=v1.risk||st.risk;st.dml=v1.dml||st.dml;st.log=(v1.log||[]).map(t=>({...t,d:today()}));}}
+}catch(e){}
+let hist=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const snap=()=>{hist.push(JSON.stringify(st.log));if(hist.length>30)hist.shift()};
+
+const PRE=[{tp:1,sp:0.5,type:'i'},{tp:0.6,sp:0.3,type:'i'},{tp:5,sp:2.5,type:'d'}];
+document.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{const p=PRE[b.dataset.pre];st.tp=p.tp;st.sp=p.sp;st.type=p.type;if(p.type==='d')st.dir='L';st.qty=null;all();});
+
+const num=['ent','tp','sp','cap','risk','dml'];
+num.forEach(k=>$(k).addEventListener('input',()=>{const v=parseFloat($(k).value);if(v>0){st[k]=v;if(k!=='tp')st.qty=null;all();}}));
+$('name').addEventListener('input',()=>{st.name=$('name').value.trim().toUpperCase();save();});
+$('qty').addEventListener('input',()=>{const v=parseInt($('qty').value,10);if(v>0){st.qty=v;all();}});
+$('qa').onclick=()=>{st.qty=null;all();};
+$('tgP').addEventListener('input',()=>{const v=parseFloat($('tgP').value);if(v>0&&st.ent>0){const p=(st.dir==='L'?v/st.ent-1:1-v/st.ent)*100;if(p>0){st.tp=+p.toFixed(3);all();}}});
+$('slP').addEventListener('input',()=>{const v=parseFloat($('slP').value);if(v>0&&st.ent>0){const p=(st.dir==='L'?1-v/st.ent:v/st.ent-1)*100;if(p>0){st.sp=+p.toFixed(3);st.qty=null;all();}}});
+$('tI').onclick=()=>{st.type='i';all();};
+$('tD').onclick=()=>{st.type='d';st.dir='L';all();};
+$('dL').onclick=()=>{st.dir='L';all();};
+$('dS').onclick=()=>{if(st.type==='i'){st.dir='S';all();}};
+
+const setv=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v};
+let P={};
+
+function plan(){
+  const s=st,sg=s.dir==='L'?1:-1,e=s.ent;
+  const tg=r05(e*(1+sg*s.tp/100)), sl=r05(e*(1-sg*s.sp/100));
+  const riskAmt=s.cap*s.risk/100;
+  const perSh=Math.abs(e-sl)+e*(s.type==='i'?0.0006:0.0026);
+  const capQ=Math.floor(s.cap/e);
+  const autoQ=Math.max(1,Math.min(capQ,Math.floor(riskAmt/perSh)));
+  const q=s.qty||autoQ;
+  const nT=net(s.dir,s.type,e,tg,q), nS=net(s.dir,s.type,e,sl,q);
+  const be=solve(s.dir,s.type,e,q,0);
+  const ch=s.dir==='L'?charges(s.type,e*q,tg*q):charges(s.type,tg*q,e*q);
+  const rr=nS<0&&nT>0?nT/-nS:0;
+  const wr=nT>0&&nS<0?-nS/(nT-nS)*100:100;
+  P={e,tg,sl,q,autoQ,capQ,nT,nS,be,ch,rr,wr,riskAmt};
+}
+
+function renderPlan(){
+  const s=st;
+  ['tI','tD','dL','dS'].forEach(id=>$(id).classList.remove('on'));
+  $(s.type==='i'?'tI':'tD').classList.add('on');$(s.dir==='L'?'dL':'dS').classList.add('on');
+  $('dS').disabled=s.type==='d';
+  document.querySelectorAll('[data-pre]').forEach(b=>{const p=PRE[b.dataset.pre];b.classList.toggle('on',p.tp===s.tp&&p.sp===s.sp)});
+  setv('name',s.name);['ent','tp','sp','cap','risk','dml'].forEach(k=>setv(k,s[k]));
+  if(!(s.ent>0))return;
+  plan();
+  setv('tgP',P.tg.toFixed(2));setv('slP',P.sl.toFixed(2));setv('qty',P.q);
+  $('qm').textContent=s.qty?'(ನೀವು ಹಾಕಿದ್ದು)':'(auto: risk ಪ್ರಕಾರ)';
+  $('lb1').textContent=s.dir==='L'?'ಖರೀದಿ (entry)':'ಮಾರಾಟ (entry)';
+  $('lb2').textContent=s.dir==='L'?'ಮಾರಾಟ (target)':'ಖರೀದಿ (target)';
+  $('oE').textContent=px(P.e);$('oQ').textContent=P.q+' shares · '+inrA(P.e*P.q);
+  $('oT').textContent=px(P.tg);$('oTn').textContent='ನಿವ್ವಳ '+inr(P.nT);
+  $('oS').textContent=px(P.sl);$('oSn').textContent='ನಿವ್ವಳ '+inr(P.nS);
+  $('oB').textContent=px(P.be);
+  $('oR').textContent=P.rr?'1 : '+P.rr.toFixed(2):'–';
+  $('oC').textContent='₹'+P.ch.total.toFixed(0);
+  $('oW').textContent=P.wr<100?Math.ceil(P.wr)+'%+':'–';
+  const m=[];let bad=false;
+  if(P.nT<=0){m.push('Target ತಲುಪಿದರೂ charges ಕಾರಣ ಲಾಭ ಇಲ್ಲ. Target % ಹೆಚ್ಚಿಸಿ.');bad=true;}
+  else if(P.rr<1.5){m.push(`Risk:Reward 1:${P.rr.toFixed(2)} ಮಾತ್ರ. ಕನಿಷ್ಠ 1:1.5 ಬೇಕು. ಈ trade ಬೇಡ, ಅಥವಾ stop-loss ಹತ್ತಿರ ತನ್ನಿ.`);bad=true;}
+  if(-P.nS>P.riskAmt*1.05){m.push(`Stop-loss ಆದರೆ ನಷ್ಟ ${inrA(-P.nS)}, risk ಮಿತಿ ${inrA(P.riskAmt)} ಗಿಂತ ಹೆಚ್ಚು. Quantity ಕಡಿಮೆ ಮಾಡಿ.`);bad=true;}
+  if(P.q>P.capQ){m.push('Capital ಗಿಂತ ಹೆಚ್ಚು ಖರೀದಿ (leverage). ಬೇಡ.');bad=true;}
+  if(s.type==='d'&&s.tp<3){m.push('Delivery ಗೆ ಇಷ್ಟು ಸಣ್ಣ target ಲಾಭದಾಯಕವಲ್ಲ. Intraday ಆರಿಸಿ ಅಥವಾ target 4–5%+ ಮಾಡಿ.');bad=true;}
+  if(!bad)m.push(`ಸರಿ ಇದೆ. ${px(P.tg)} ತಲುಪಿದರೆ ${inr(P.nT)}, ${px(P.sl)} ತಲುಪಿದರೆ ${inr(P.nS)}. ಎರಡೂ order ಒಮ್ಮೆಲೇ ಹಾಕಿ.`);
+  $('ver').className='verdict'+(bad?' bad':'');$('ver').textContent=m.join(' ');
+  ladder();
+  const mx=Math.max(...Object.values(P.ch.parts));
+  $('brk').innerHTML=Object.entries(P.ch.parts).map(([k,v])=>`<div class="row"><span>${k}</span><div class="bar" style="width:${Math.max(1,v/mx*100)}%"></div><em>₹${v.toFixed(2)}</em></div>`).join('')+
+    `<div class="row" style="font-weight:500"><span>ಒಟ್ಟು</span><span class="small">trade value ನ ${(P.ch.total/(P.e*P.q)*100).toFixed(3)}%</span><em>₹${P.ch.total.toFixed(2)}</em></div>`;
+  steps();
+}
+
+function ladder(){
+  const pts=[{n:'Stop-loss',v:P.sl,c:'var(--rose)'},{n:'Entry',v:P.e,c:'var(--mut)'},{n:'Breakeven',v:P.be,c:'var(--ink)'},{n:'Target',v:P.tg,c:'var(--up)'}];
+  const vs=pts.map(p=>p.v);let a=Math.min(...vs),b=Math.max(...vs);const pad=(b-a)*0.14||1;a-=pad;b+=pad;
+  const x=v=>((v-a)/(b-a)*100).toFixed(2);
+  const z=(u,w,c,o)=>`<div class="zone" style="left:${x(Math.min(u,w))}%;width:${(x(Math.max(u,w))-x(Math.min(u,w))).toFixed(2)}%;background:${c};opacity:${o}"></div>`;
+  $('lad').innerHTML='<div class="axis"></div>'+z(P.sl,P.e,'var(--rose)',.55)+z(P.be,P.tg,'var(--up)',.6)+
+    pts.map((p,i)=>`<div class="tick${i%2?' lo':''}" style="left:${x(p.v)}%;color:${p.c}">${i%2?`<i></i><b>${px(p.v)}</b>${p.n}`:`${p.n}<b>${px(p.v)}</b><i></i>`}</div>`).join('');
+}
+
+function steps(){
+  const L=st.dir==='L', nm=esc(st.name||'stock');
+  const S=st.type==='i'?[
+    `${nm} ತೆರೆದು ${L?'Buy':'Sell'} ಒತ್ತಿ, <b>Intraday</b> ಆರಿಸಿ.`,
+    `Order type <b>Limit</b>, price ${px(P.e)}, quantity <b>${P.q}</b>. ಇದು ನಿಮ್ಮ ಸ್ವಂತ ಹಣದೊಳಗಿರಲಿ (${inrA(P.e*P.q)}).`,
+    `Order ಆದ ತಕ್ಷಣ ${L?'Sell':'Buy'} → <b>Stop loss</b> order: trigger ${px(P.sl)}.`,
+    `Target ಗೆ ${L?'Sell':'Buy'} limit order ${px(P.tg)}. ಒಂದು ಆದ ಮೇಲೆ ಇನ್ನೊಂದನ್ನು cancel ಮಾಡಿ.`,
+    `3:00 ಗಂಟೆಗೆ ಯಾವುದೂ ಆಗದಿದ್ದರೆ ಆ ಬೆಲೆಗೇ exit ಮಾಡಿ. Delivery ಗೆ ಬದಲಿಸಬೇಡಿ.`,
+    `Exit ಆದ ಮೇಲೆ ಮೇಲಿನ "Journal ಗೆ" ಒತ್ತಿ, ನಿಜವಾದ sell ಬೆಲೆ ಹಾಕಿ.`
+  ]:[
+    `${nm} ತೆರೆದು Buy ಒತ್ತಿ, <b>Delivery</b> ಆರಿಸಿ. Limit ${px(P.e)}, quantity <b>${P.q}</b>.`,
+    `ಖರೀದಿ ಆದ ಮೇಲೆ <b>GTT</b> ಹಾಕಿ: stop-loss ${px(P.sl)} ಮತ್ತು target ${px(P.tg)}.`,
+    `ರಾತ್ರಿ gap ಅಪಾಯ ನೆನಪಿರಲಿ: SL ಗಿಂತ ಕೆಳಗೇ open ಆಗಬಹುದು. ಅದಕ್ಕಾಗಿಯೇ quantity ಕಡಿಮೆ.`,
+    `SL ತಲುಪಿದರೆ ಹೊರಬನ್ನಿ. "ಮೇಲೆ ಬರುವವರೆಗೆ ಕಾಯುವುದು" ಬೇಡ.`,
+    `Exit ಆದ ಮೇಲೆ Journal ನಲ್ಲಿ ಸೇರಿಸಿ.`
+  ];
+  $('steps').innerHTML=S.map(x=>`<li>${x}</li>`).join('');
+}
+
+/* stock finder */
+let SD={asof:'',rows:[]};
+try{SD=JSON.parse($('sdata').textContent)}catch(e){}
+const FD={q:'',min:1.5,max:3.5,tv:200,s:'avg'};
+let F={...FD,...(st.f||{})};
+const fit=r=>r.rng>=1.5&&r.rng<=3.5&&r.tv>=200;
+function renderStocks(){
+  const R=SD.rows.filter(r=>r.bt);
+  if(!R.length){$('sHead').textContent='Data ಲಭ್ಯವಿಲ್ಲ.';return;}
+  const avgAll=R.reduce((x,r)=>x+r.bt.avg,0)/R.length, pos=R.filter(r=>r.bt.avg>0).length;
+  const [y,m,d]=SD.asof.split('-');
+  $('sHead').textContent=`Nifty 100 data, ${d}-${m}-${y} ವರೆಗೆ. ${R.filter(fit).length} stocks ದಿನಕ್ಕೆ 1.5–3.5% ಚಲಿಸುತ್ತವೆ ಮತ್ತು ₹200 ಕೋಟಿ+ ವಹಿವಾಟು ಹೊಂದಿವೆ. ನಿಮ್ಮ 1% / 0.5% ನಿಯಮವನ್ನು ಪ್ರತಿದಿನ ಕುರುಡಾಗಿ ಬಳಸಿದ್ದರೆ ${R.length} ರಲ್ಲಿ ${pos} stocks ಲಾಭ ಕೊಟ್ಟವು; ಎಲ್ಲದರ ಸರಾಸರಿ ${inr(avgAll)} / trade. ಅಂದರೆ ನಿಯಮ ಮಾತ್ರ ಸಾಕಾಗಲ್ಲ, ಒಳ್ಳೆಯ entry ಕೂಡ ಬೇಕು.`;
+  const q=F.q.toLowerCase();
+  const L=R.filter(r=>(!q||r.s.toLowerCase().includes(q)||r.n.toLowerCase().includes(q))&&r.rng>=(F.min||0)&&r.rng<=(F.max||99)&&r.tv>=(F.tv||0));
+  const key={avg:r=>r.bt.avg,win:r=>r.bt.win,rng:r=>r.rng,up1:r=>r.up1,tv:r=>r.tv}[F.s]||(r=>r.bt.avg);
+  L.sort((a,b)=>key(b)-key(a));
+  $('sCount').textContent=`${L.length} stocks ತೋರಿಸಲಾಗಿದೆ. "Plan" ಒತ್ತಿದರೆ ಮೇಲಿನ Trade plan ಗೆ ಹೋಗುತ್ತದೆ; ಅಲ್ಲಿ ಇಂದಿನ live ಬೆಲೆ ಹಾಕಿ.`;
+  $('sBody').innerHTML=L.map(r=>`<tr><td><b>${esc(r.s)}</b>${fit(r)?'<span class="tag">ಸೂಕ್ತ</span>':r.rng>3.5?'<span class="tag w">ಹೆಚ್ಚು ಏರಿಳಿತ</span>':''}<small>${esc(r.n)}</small></td><td>${px(r.price)}</td><td>${r.rng.toFixed(2)}%</td><td>${r.up1}%</td><td>${r.tv.toLocaleString('en-IN')}</td><td>${r.bt.win}%</td><td class="${r.bt.avg<0?'rose':'upc'}">${inr(r.bt.avg)}</td><td><button type="button" data-s="${esc(r.s)}" data-p="${r.price}">Plan</button></td></tr>`).join('');
+  [['fQ','q'],['fMin','min'],['fMax','max'],['fTv','tv'],['fS','s']].forEach(([id,k])=>setv(id,F[k]));
+}
+[['fQ','q',0],['fMin','min',1],['fMax','max',1],['fTv','tv',1],['fS','s',0]].forEach(([id,k,n])=>{
+  $(id).addEventListener('input',()=>{const v=$(id).value;F[k]=n?(parseFloat(v)||0):v;st.f=F;save();renderStocks();});
+});
+$('fR').onclick=()=>{F={...FD};st.f=F;save();renderStocks();};
+$('sBody').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-s]');if(!b)return;
+  st.name=b.dataset.s;st.ent=parseFloat(b.dataset.p);st.qty=null;all();
+  $('plan').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  $('ent').focus();toast('ಇದು ಹಳೆಯ close ಬೆಲೆ. Groww ನ live ಬೆಲೆ ಹಾಕಿ.');
+});
+
+/* checklist */
+const MAN=[['sl','Buy ಆದ ತಕ್ಷಣ stop-loss order ಹಾಕುತ್ತೇನೆ'],['day','ನಷ್ಟವಾದರೂ ಅಂದೇ ಮುಗಿಸುತ್ತೇನೆ, delivery ಗೆ ಬದಲಿಸಲ್ಲ'],['liq','ಹೆಚ್ಚು volume ಇರುವ stock, tip ಅಥವಾ ಸುದ್ದಿ ನೋಡಿ ಓಡುತ್ತಿಲ್ಲ'],['calm','ಹಿಂದಿನ ನಷ್ಟ ವಾಪಸ್ ಪಡೆಯಲು (revenge) ಈ trade ಅಲ್ಲ']];
+function dayStats(d){let g=0,c=0,n=0;st.log.filter(t=>t.d===d).forEach(t=>{const ch=charges(t.t,t.b*t.q,t.s*t.q).total;g+=(t.s-t.b)*t.q;c+=ch;n++;});return {g,c,net:g-c,n}}
+function renderCheck(){
+  if(st.chk.d!==today()){st.chk={d:today(),v:{}};}
+  const ds=dayStats(today()), lim=st.cap*st.dml/100;
+  const now=new Date(), ist=(now.getUTCHours()*60+now.getUTCMinutes()+330)%1440;
+  const auto=[
+    [P.rr>=1.5&&P.nT>0,`Risk:Reward ಕನಿಷ್ಠ 1:1.5 (ಈಗ ${P.rr?'1:'+P.rr.toFixed(2):'–'})`],
+    [P.q<=P.capQ,'Leverage ಇಲ್ಲ, ಸ್ವಂತ ಹಣದೊಳಗೆ'],
+    [ds.n<st.maxT,`ಇಂದು ${st.maxT} ಕ್ಕಿಂತ ಕಡಿಮೆ trades (ಈಗ ${ds.n})`],
+    [ds.net>-lim,`ದಿನದ max loss ತಲುಪಿಲ್ಲ (${inr(ds.net)} / −${inrA(lim)})`],
+    [st.type==='d'||(ist>=570&&ist<900),'ಸಮಯ 9:30–3:00 ನಡುವೆ (ಮೊದಲ 15 ನಿಮಿಷ ಮತ್ತು ಕೊನೆಯ ಗಂಟೆ ಬೇಡ)']
+  ];
+  $('chk').innerHTML=auto.map(([ok,t])=>`<div class="ci"><span class="dot ${ok?'ok':'no'}">${ok?'✓':'✕'}</span><span>${t}</span></div>`).join('')+
+    MAN.map(([k,t])=>`<div class="ci"><input type="checkbox" id="c-${k}" data-k="${k}"${st.chk.v[k]?' checked':''}><label for="c-${k}">${t}</label></div>`).join('');
+  const ok=auto.every(a=>a[0])&&MAN.every(([k])=>st.chk.v[k]);
+  $('go').className='go '+(ok?'y':'n');
+  $('go').textContent=ok?'ಎಲ್ಲಾ ಸರಿ: ಈ trade ತೆಗೆದುಕೊಳ್ಳಬಹುದು.':'ಎಲ್ಲಾ ✓ ಆಗುವವರೆಗೆ trade ಬೇಡ.';
+}
+$('chk').addEventListener('change',e=>{const k=e.target.dataset.k;if(k){st.chk.v[k]=e.target.checked;save();renderCheck();}});
+
+/* journal */
+let showAll=false;
+function renderLog(){
+  const td=today(), ds=dayStats(td), lim=st.cap*st.dml/100;
+  $('dT').textContent=ds.n;$('dG').textContent=inr(ds.g);$('dC').textContent=inrA(ds.c);
+  $('dN').textContent=inr(ds.net);$('dN').className=ds.net<0?'rose':ds.net>0?'upc':'';
+  $('dL2').textContent='−'+inrA(lim);
+  $('stop').classList.toggle('show',ds.n>0&&ds.net<=-lim);
+  const rows=st.log.map((t,i)=>({t,i})).filter(o=>showAll||o.t.d===td).reverse();
+  $('tbd').innerHTML=rows.map(({t,i})=>{const ch=charges(t.t,t.b*t.q,t.s*t.q).total,n=(t.s-t.b)*t.q-ch;
+    return `<tr><td>${esc(t.n||'—')}</td><td>${esc(t.d)}</td><td>${t.t==='i'?'Intraday':'Delivery'}</td><td>${t.q}</td><td>${px(t.b)}</td><td>${px(t.s)}</td><td>${inrA(ch)}</td><td class="${n<0?'rose':'upc'}">${inr(n)}</td><td><button class="ghost" data-i="${i}">ತೆಗೆ</button></td></tr>`}).join('');
+  $('empty').style.display=rows.length?'none':'block';
+  $('more').textContent=showAll?'ಇಂದಿನವು ಮಾತ್ರ':'ಹಳೆಯ trades ತೋರಿಸಿ';
+  $('undo').disabled=!hist.length;
+}
+$('tbd').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){snap();st.log.splice(+b.dataset.i,1);all();toast('ತೆಗೆದಿದೆ. Undo ಮಾಡಬಹುದು.');}});
+$('lD').value=today();
+$('lf').addEventListener('submit',e=>{
+  e.preventDefault();
+  const b=parseFloat($('lB').value),s=parseFloat($('lS').value),q=parseInt($('lQ').value,10);
+  if(!(b>0&&s>0&&q>0)){toast('Buy, Sell ಮತ್ತು Qty ಹಾಕಿ');return;}
+  snap();st.log.push({n:$('lN').value.trim().toUpperCase(),t:$('lT').value,b,s,q,d:$('lD').value||today()});
+  $('lB').value='';$('lS').value='';$('lQ').value='';$('lN').value='';$('lD').value=today();
+  all();toast('Journal ಗೆ ಸೇರಿಸಿದೆ');
+});
+$('toJ').onclick=()=>{
+  $('lN').value=st.name;$('lT').value=st.type;$('lQ').value=P.q;$('lD').value=today();
+  if(st.dir==='L'){$('lB').value=P.e.toFixed(2);$('lS').value='';$('lS').focus();}
+  else{$('lS').value=P.e.toFixed(2);$('lB').value='';$('lB').focus();}
+  $('journal').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  toast('ನಿಜವಾದ exit ಬೆಲೆ ಹಾಕಿ');
+};
+$('undo').onclick=()=>{if(hist.length){st.log=JSON.parse(hist.pop());all();}};
+$('more').onclick=()=>{showAll=!showAll;renderLog();};
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast('Copy ಆಗಲಿಲ್ಲ')}}
+$('csv').onclick=()=>copy('date,stock,type,qty,buy,sell,charges,net\n'+st.log.map(t=>{const ch=charges(t.t,t.b*t.q,t.s*t.q).total;return [t.d,t.n,t.t==='i'?'Intraday':'Delivery',t.q,t.b,t.s,ch.toFixed(2),((t.s-t.b)*t.q-ch).toFixed(2)].join(',')}).join('\n'),'CSV copy ಆಯಿತು');
+$('cp').onclick=()=>copy(`${st.name||'STOCK'} ${st.type==='i'?'Intraday':'Delivery'} ${st.dir==='L'?'Buy':'Sell'} ${P.q} @ ${P.e.toFixed(2)} | Target ${P.tg.toFixed(2)} (${inr(P.nT)}) | SL ${P.sl.toFixed(2)} (${inr(P.nS)}) | Breakeven ${P.be.toFixed(2)}`,'Plan copy ಆಯಿತು');
+
+/* stats */
+$('rM').onclick=()=>{st.range='m';all();};$('rA').onclick=()=>{st.range='a';all();};
+function renderStats(){
+  $('rM').classList.toggle('on',st.range==='m');$('rA').classList.toggle('on',st.range==='a');
+  const mo=today().slice(0,7);
+  const L=st.log.filter(t=>st.range==='a'||(t.d||'').slice(0,7)===mo).map(t=>{const c=charges(t.t,t.b*t.q,t.s*t.q).total;return {...t,c,n:(t.s-t.b)*t.q-c}});
+  const W=L.filter(t=>t.n>0),Lo=L.filter(t=>t.n<=0);
+  const sum=a=>a.reduce((x,t)=>x+t.n,0);
+  const aw=W.length?sum(W)/W.length:0, al=Lo.length?sum(Lo)/Lo.length:0, tot=sum(L), wr=L.length?W.length/L.length*100:0;
+  const need=aw>0&&al<0?-al/(aw-al)*100:null;
+  $('sT').textContent=L.length;$('sW').textContent=L.length?Math.round(wr)+'%':'–';
+  $('sAW').textContent=W.length?inr(aw):'–';$('sAL').textContent=Lo.length?inr(al):'–';
+  $('sE').textContent=L.length?inr(tot/L.length):'–';$('sE').className=tot<0?'rose':tot>0?'upc':'';
+  $('sC').textContent=L.length?inrA(L.reduce((x,t)=>x+t.c,0)):'–';
+  $('sN').textContent=L.length?inr(tot):'–';$('sN').className=tot<0?'rose':tot>0?'upc':'';
+  let ins;
+  if(L.length<20)ins=`ಇನ್ನೂ ${20-L.length} trades ಬೇಕು. 20+ trades ಆದ ಮೇಲೆ ಮಾತ್ರ ಫಲಿತಾಂಶ ನಂಬಲರ್ಹ.`;
+  else if(tot>0)ins=`ನಿಮ್ಮ ವಿಧಾನ ಲಾಭದಲ್ಲಿದೆ: win rate ${Math.round(wr)}%${need!==null?`, ಬೇಕಾಗಿದ್ದದ್ದು ${Math.ceil(need)}%`:''}. ಇದೇ ನಿಯಮ ಮುಂದುವರಿಸಿ, ಇನ್ನೊಂದು ತಿಂಗಳು ಹೀಗೇ ಇದ್ದರೆ ಮಾತ್ರ capital ಹೆಚ್ಚಿಸಿ.`;
+  else ins=`ನಷ್ಟದಲ್ಲಿದೆ. ${Lo.length&&-al>aw?`ಸರಾಸರಿ ನಷ್ಟ (${inrA(-al)}) ಸರಾಸರಿ ಲಾಭಕ್ಕಿಂತ (${inrA(aw)}) ದೊಡ್ಡದು: stop-loss ಪಾಲಿಸುತ್ತಿಲ್ಲ.`:`Win rate ${Math.round(wr)}%, ಬೇಕಾಗಿದ್ದದ್ದು ${need!==null?Math.ceil(need)+'%':'ಹೆಚ್ಚು'}: entry ಆಯ್ಕೆ ಸುಧಾರಿಸಬೇಕು.`} Capital ಕಡಿಮೆ ಮಾಡಿ ಅಥವಾ ಕೆಲವು ದಿನ ನಿಲ್ಲಿಸಿ ಯೋಚಿಸಿ.`;
+  $('ins').textContent=ins;
+  const by={};st.log.forEach(t=>{const c=charges(t.t,t.b*t.q,t.s*t.q).total;by[t.d]=(by[t.d]||0)+(t.s-t.b)*t.q-c;});
+  const ks=Object.keys(by).sort().slice(-15).reverse(), mx=Math.max(1,...ks.map(k=>Math.abs(by[k])));
+  $('days').innerHTML=ks.length?ks.map(k=>{const v=by[k],w=(Math.abs(v)/mx*100).toFixed(1);
+    return `<div class="day"><span>${esc(k.slice(5))}</span><div class="l">${v<0?`<i style="width:${w}%"></i>`:''}</div><div class="r">${v>0?`<i style="width:${w}%"></i>`:''}</div><em class="${v<0?'rose':'upc'}">${inr(v)}</em></div>`}).join(''):'<p class="small">Journal ನಲ್ಲಿ trades ಸೇರಿಸಿದಂತೆ ಇಲ್ಲಿ ದಿನವಾರು bars ಬರುತ್ತವೆ.</p>';
+}
+
+function rules(){
+  const s=st,r=s.cap*s.risk/100,d=s.cap*s.dml/100;
+  const R=[
+    `ಒಂದು trade ನಲ್ಲಿ ಗರಿಷ್ಠ ನಷ್ಟ ${inrA(r)} (capital ನ ${s.risk}%). Quantity ಇದರಿಂದಲೇ ನಿರ್ಧಾರ.`,
+    `ದಿನಕ್ಕೆ ${inrA(d)} ನಷ್ಟ ಅಥವಾ ${s.maxT} trades: ಯಾವುದು ಮೊದಲೋ ಅಲ್ಲಿಗೆ ನಿಲ್ಲಿಸಿ.`,
+    `ಅದೇ ದಿನದ ಸಣ್ಣ target ಗೆ Intraday, 4–5%+ target ಗೆ ಮಾತ್ರ Delivery.`,
+    `ನಷ್ಟದ intraday trade ಅನ್ನು delivery ಗೆ ಬದಲಿಸಬೇಡಿ.`,
+    `ಸ್ವಂತ ಹಣದಷ್ಟೇ ಖರೀದಿ. MIS leverage ಮತ್ತು F&O ಬೇಡ.`,
+    `ಒಂದು stock ನಲ್ಲಿ capital ನ 25% ಕ್ಕಿಂತ ಹೆಚ್ಚು ದಿನಗಟ್ಟಲೆ ಇಡಬೇಡಿ.`,
+    `20 trades ಆದ ಮೇಲೆ "ಫಲಿತಾಂಶ" ನೋಡಿ. ನಷ್ಟದಲ್ಲಿದ್ದರೆ capital ಹೆಚ್ಚಿಸಬೇಡಿ.`
+  ];
+  $('rl').innerHTML=R.map(x=>`<li>${x}</li>`).join('');
+}
+
+/* backup / restore */
+const bkText=()=>'STOCKAPP1:'+JSON.stringify({log:st.log,cap:st.cap,risk:st.risk,dml:st.dml,maxT:st.maxT,tp:st.tp,sp:st.sp});
+$('bkC').onclick=()=>copy(bkText(),`Backup copy ಆಯಿತು (${st.log.length} trades)`);
+if(window.self!==window.top)$('bkD').style.display='none';
+$('bkD').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkText()],{type:'text/plain'}));a.download='stock-app-backup-'+today()+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);};
+function restore(txt){
+  try{
+    const t=txt.trim();if(!t.startsWith('STOCKAPP1:'))throw 0;
+    const o=JSON.parse(t.slice(10));if(!Array.isArray(o.log))throw 0;
+    const k=x=>[x.d,x.n,x.t,x.b,x.s,x.q].join('|');
+    const have=new Set(st.log.map(k));
+    const add=o.log.filter(x=>x&&x.b>0&&x.s>0&&x.q>0&&!have.has(k(x))).map(x=>({n:String(x.n||'').slice(0,30),t:x.t==='d'?'d':'i',b:+x.b,s:+x.s,q:Math.round(+x.q),d:String(x.d||today()).slice(0,10)}));
+    snap();st.log=st.log.concat(add).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+    ['cap','risk','dml','maxT','tp','sp'].forEach(f=>{if(+o[f]>0)st[f]=+o[f]});
+    $('bkT').value='';all();toast(`${add.length} ಹೊಸ trades ಸೇರಿದವು. Undo ಮಾಡಬಹುದು.`);
+  }catch(e){toast('ಇದು ಸರಿಯಾದ backup ಅಲ್ಲ');}
+}
+$('bkR').onclick=()=>restore($('bkT').value);
+$('bkF').addEventListener('change',e=>{const f=e.target.files[0];if(f)f.text().then(restore);e.target.value='';});
+
+function all(){renderPlan();renderStocks();renderCheck();renderLog();renderStats();rules();save();}
+all();
+setInterval(renderCheck,60000);
+
+/* installable app (only when served as the mobile app over https or localhost) */
+let dp=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('inst').hidden=false;});
+$('inst').onclick=async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e){}dp=null;$('inst').hidden=true;};
+addEventListener('appinstalled',()=>{$('inst').hidden=true;toast('App install ಆಯಿತು');});
+if(window.self===window.top&&'serviceWorker' in navigator&&document.querySelector('link[rel=manifest]')){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Local only (not published)
+update-data.bat
+update-log.txt
+index-build.html
+mobile/index.html
+__pycache__/

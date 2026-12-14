@@ -1,0 +1,17 @@
+{
+  "name": "Stock App: Trade planner",
+  "short_name": "Stock App",
+  "description": "ಎಷ್ಟಕ್ಕೆ ಕೊಳ್ಳಬೇಕು, ಎಷ್ಟಕ್ಕೆ ಮಾರಬೇಕು: trade plan, checklist, journal, stocks ಪಟ್ಟಿ",
+  "lang": "kn",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#121212",
+  "theme_color": "#121212",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
