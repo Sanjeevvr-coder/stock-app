@@ -99,13 +99,15 @@ td button{min-height:36px;padding:4px 10px;font-size:14px}
 .insight{padding:14px 16px;border-radius:10px;background:var(--bg3);margin-bottom:16px}
 ul,ol{margin:0;padding-left:1.25em}li{margin-bottom:8px}
 .scroll{overflow-x:auto}
+body.simple .adv{display:none!important}
+body.simple .grid{grid-template-columns:minmax(0,1fr);max-width:560px;margin-inline:auto}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:500;display:none;z-index:9}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<nav><div class="scroll"><a href="#plan">Trade plan</a><a href="#stocks">Stocks ಹುಡುಕಿ</a><a href="#check">Checklist</a><a href="#journal">Journal</a><a href="#stats">ಫಲಿತಾಂಶ</a><a href="#rules">ನಿಯಮಗಳು</a></div></nav>
+<nav class="adv"><div class="scroll"><a href="#plan">Trade plan</a><a href="#stocks">Stocks ಹುಡುಕಿ</a><a href="#check">Checklist</a><a href="#journal">Journal</a><a href="#stats">ಫಲಿತಾಂಶ</a><a href="#rules">ನಿಯಮಗಳು</a></div></nav>
 
 <section class="band" id="plan">
 <div class="wrap">
@@ -113,12 +115,12 @@ ul,ol{margin:0;padding-left:1.25em}li{margin-bottom:8px}
 
 <div class="grid">
 <div class="fm">
-  <div class="seg full" role="group" aria-label="Preset">
+  <div class="seg full adv" role="group" aria-label="Preset">
     <button type="button" data-pre="0">Scalp 1% / 0.5%</button>
     <button type="button" data-pre="1">Scalp 0.6% / 0.3%</button>
     <button type="button" data-pre="2">Swing 5% / 2.5%</button>
   </div>
-  <div class="seg full" role="group" aria-label="Trade type">
+  <div class="seg full adv" role="group" aria-label="Trade type">
     <button type="button" id="tI">Intraday</button>
     <button type="button" id="tD">Delivery</button>
     <button type="button" id="dL">Buy ಮೊದಲು</button>
@@ -126,14 +128,14 @@ ul,ol{margin:0;padding-left:1.25em}li{margin-bottom:8px}
   </div>
   <label>Stock<input id="name" type="text" autocapitalize="characters" placeholder="ಉದಾ: TATASTEEL"></label>
   <label>Entry price (₹)<input id="ent" class="hot" type="number" inputmode="decimal" min="0" step="0.05"></label>
-  <label>Target %<input id="tp" type="number" inputmode="decimal" min="0.05" step="0.05"></label>
-  <label>Target price (₹)<input id="tgP" type="number" inputmode="decimal" min="0" step="0.05"></label>
-  <label>Stop-loss %<input id="sp" type="number" inputmode="decimal" min="0.05" step="0.05"></label>
-  <label>Stop-loss price (₹)<input id="slP" type="number" inputmode="decimal" min="0" step="0.05"></label>
-  <label>Capital (₹)<input id="cap" type="number" inputmode="decimal" min="0" step="1000"></label>
-  <label>Quantity <span id="qm" class="small"></span><input id="qty" type="number" inputmode="numeric" min="1" step="1"></label>
-  <label>Risk / trade (%)<input id="risk" type="number" inputmode="decimal" min="0.1" step="0.1"></label>
-  <label>ದಿನದ max loss (%)<input id="dml" type="number" inputmode="decimal" min="0.1" step="0.1"></label>
+  <label class="adv">Target %<input id="tp" type="number" inputmode="decimal" min="0.05" step="0.05"></label>
+  <label class="adv">Target price (₹)<input id="tgP" type="number" inputmode="decimal" min="0" step="0.05"></label>
+  <label class="adv">Stop-loss %<input id="sp" type="number" inputmode="decimal" min="0.05" step="0.05"></label>
+  <label class="adv">Stop-loss price (₹)<input id="slP" type="number" inputmode="decimal" min="0" step="0.05"></label>
+  <label class="adv">Capital (₹)<input id="cap" type="number" inputmode="decimal" min="0" step="1000"></label>
+  <label class="adv">Quantity <span id="qm" class="small"></span><input id="qty" type="number" inputmode="numeric" min="1" step="1"></label>
+  <label class="adv">Risk / trade (%)<input id="risk" type="number" inputmode="decimal" min="0.1" step="0.1"></label>
+  <label class="adv">ದಿನದ max loss (%)<input id="dml" type="number" inputmode="decimal" min="0.1" step="0.1"></label>
 </div>
 
 <div>
@@ -143,27 +145,28 @@ ul,ol{margin:0;padding-left:1.25em}li{margin-bottom:8px}
       <div><span id="lb2">ಮಾರಾಟ (target)</span><b id="oT" class="upc">–</b><i id="oTn" class="upc"></i></div>
       <div><span>Stop-loss</span><b id="oS" class="rose">–</b><i id="oSn" class="rose"></i></div>
     </div>
-    <div class="ladder" id="lad" aria-hidden="true"></div>
-    <div class="sub">
+    <div class="ladder adv" id="lad" aria-hidden="true"></div>
+    <div class="sub adv">
       <span>Breakeven <b id="oB">–</b></span>
       <span>Risk : Reward <b id="oR">–</b></span>
       <span>Charges <b id="oC">–</b></span>
       <span>ಬೇಕಾದ win rate <b id="oW">–</b></span>
     </div>
-    <div class="verdict" id="ver"></div>
-    <div class="acts">
+    <div class="verdict adv" id="ver"></div>
+    <div class="acts adv">
       <button class="pri" id="toJ" type="button">Trade ಆಯಿತು: Journal ಗೆ</button>
       <button id="cp" type="button">Plan copy ಮಾಡಿ</button>
       <button class="ghost" id="qa" type="button">Auto quantity</button>
     </div>
   </div>
-  <p class="small" style="margin-top:12px">ಮೊದಲೇ ತುಂಬಿರುವ ಸಂಖ್ಯೆಗಳು ಉದಾಹರಣೆ. ಈ app ಬೆಲೆ ಎಲ್ಲಿಗೆ ಹೋಗುತ್ತದೆ ಎಂದು ಹೇಳಲ್ಲ; ನಿಮ್ಮ entry ಗೆ ಲೆಕ್ಕ ಮತ್ತು ಶಿಸ್ತು ಕೊಡುತ್ತದೆ.</p>
+  <button type="button" id="advT" class="ghost" style="width:100%;margin-top:14px">ಇನ್ನಷ್ಟು ▾</button>
+  <p class="small adv" style="margin-top:12px">ಮೊದಲೇ ತುಂಬಿರುವ ಸಂಖ್ಯೆಗಳು ಉದಾಹರಣೆ. ಈ app ಬೆಲೆ ಎಲ್ಲಿಗೆ ಹೋಗುತ್ತದೆ ಎಂದು ಹೇಳಲ್ಲ; ನಿಮ್ಮ entry ಗೆ ಲೆಕ್ಕ ಮತ್ತು ಶಿಸ್ತು ಕೊಡುತ್ತದೆ.</p>
 </div>
 </div>
 </div>
 </section>
 
-<section class="band sec" id="stocks">
+<section class="adv band sec" id="stocks">
 <div class="wrap">
   <h2>ದಿನಕ್ಕೆ 1–2%+ ಚಲಿಸುವ, ಹೆಚ್ಚು volume ಇರುವ stocks</h2>
   <p class="mut" id="sHead"></p>
@@ -194,7 +197,7 @@ ul,ol{margin:0;padding-left:1.25em}li{margin-bottom:8px}
 </div>
 </section>
 
-<section class="band" id="check">
+<section class="adv band" id="check">
 <div class="wrap two">
 <div>
   <h2>Trade ಮೊದಲು checklist</h2>
@@ -209,7 +212,7 @@ ul,ol{margin:0;padding-left:1.25em}li{margin-bottom:8px}
 </div>
 </section>
 
-<section class="band" id="journal">
+<section class="adv band" id="journal">
 <div class="wrap">
   <h2>Journal: ಇಂದಿನ trades</h2>
   <div class="stop" id="stop">ಇಂದಿನ max loss ತಲುಪಿದೆ. ಇಂದು trading ನಿಲ್ಲಿಸಿ, ನಾಳೆ ಹೊಸದಾಗಿ ಶುರು ಮಾಡಿ.</div>
@@ -257,7 +260,7 @@ ul,ol{margin:0;padding-left:1.25em}li{margin-bottom:8px}
 </div>
 </section>
 
-<section class="band sec" id="stats">
+<section class="adv band sec" id="stats">
 <div class="wrap">
   <h2>ನಿಮ್ಮ ವಿಧಾನ ಕೆಲಸ ಮಾಡುತ್ತಿದೆಯೇ?</h2>
   <div class="seg" role="group" aria-label="Range" style="max-width:420px;margin-bottom:16px">
@@ -279,7 +282,7 @@ ul,ol{margin:0;padding-left:1.25em}li{margin-bottom:8px}
 </div>
 </section>
 
-<section class="band" id="rules">
+<section class="adv band" id="rules">
 <div class="wrap two">
 <div>
   <h2>ನಿಮ್ಮ ನಿಯಮಗಳು</h2>
@@ -586,6 +589,10 @@ function restore(txt){
 }
 $('bkR').onclick=()=>restore($('bkT').value);
 $('bkF').addEventListener('change',e=>{const f=e.target.files[0];if(f)f.text().then(restore);e.target.value='';});
+
+$('advT').onclick=()=>{st.adv=!st.adv;mode();save();if(!st.adv)scrollTo(0,0);};
+function mode(){document.body.classList.toggle('simple',!st.adv);$('advT').textContent=st.adv?'ಸರಳ ನೋಟ ▴':'ಇನ್ನಷ್ಟು (journal, stocks ಪಟ್ಟಿ, settings) ▾';}
+mode();
 
 function all(){renderPlan();renderStocks();renderCheck();renderLog();renderStats();rules();save();}
 all();
