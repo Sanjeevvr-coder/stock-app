@@ -37,7 +37,7 @@ input.hot{border-color:var(--acc);font-size:20px;font-weight:500}
 input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{flex:1 1 auto}
-button{font:500 15px Inter,"Noto Sans Kannada",sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);cursor:pointer}
+button{font:500 15px Inter,"Noto Sans Kannada",sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);cursor:pointer;transition:background-color .2s ease,color .2s ease,border-color .2s ease;-webkit-tap-highlight-color:transparent}
 button.on,button.pri{background:var(--acc);color:var(--on);border-color:var(--acc)}
 button.ghost{background:none}
 button:disabled{opacity:.4;cursor:default}
@@ -106,15 +106,27 @@ td button{min-height:36px;padding:4px 10px;font-size:14px}
 ul,ol{margin:0;padding-left:1.25em}li{margin-bottom:8px}
 .scroll{overflow-x:auto}
 body.simple .adv,[hidden]{display:none!important}
-.ew{display:flex;gap:8px}.ew input{flex:1}
-.ib{flex:none;width:46px;padding:0;display:grid;place-items:center;color:var(--acc)}
+.ew{position:relative;display:block}.ew input{padding-right:52px}
+.ib{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;min-height:0;padding:0;display:grid;place-items:center;border:0;border-radius:10px;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);transition:background-color .2s ease,transform .15s ease}
+.ib:hover{background:color-mix(in srgb,var(--acc) 20%,transparent)}
+.ib:active{transform:translateY(-50%) scale(.92)}
+.ib::after{content:"";position:absolute;inset:-4px}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;max-height:85vh;overflow:auto;background:var(--bg);border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.35);transform:translateY(100%);transition:transform .25s ease}
 .sheet.open{transform:none}
+.xb{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;border:0;background:var(--bg2);color:var(--ink);transition:background-color .2s ease,transform .15s ease}
+.xb:active{transform:scale(.9)}
+.sheet{transform:translateY(48px);opacity:0;transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .35s ease;overscroll-behavior:contain;will-change:transform,opacity}
+.sheet.open{transform:none;opacity:1}
+.shbg{position:fixed;inset:0;z-index:29;background:rgba(0,0,0,.38);opacity:0;transition:opacity .35s ease}
+.shbg.open{opacity:1}
+.sheet .row .bar{transition:width .3s ease}
+.sheet .row em,.shsum b{transition:color .2s ease}
+.shsum div{min-width:0}.shsum b{white-space:nowrap}
 .shin{max-width:560px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px))}
 .shtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.shtop h3{margin:0;font-size:19px}
 .shsum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 16px;margin:16px 0;padding:12px 14px;border-radius:12px;background:var(--bg2)}
 .shsum span{font-size:14px;color:var(--mut)}.shsum b{display:block;font:500 20px/1.3 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
-@media(prefers-reduced-motion:reduce){.sheet{transition:none}}
+@media(prefers-reduced-motion:reduce){.sheet,.shbg{transition:none}}
 body.simple .grid{grid-template-columns:minmax(0,1fr);max-width:560px;margin-inline:auto}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:500;display:none;z-index:9}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
@@ -146,7 +158,7 @@ body.simple .grid{grid-template-columns:minmax(0,1fr);max-width:560px;margin-inl
     <button type="button" id="dS">Sell ಮೊದಲು</button>
   </div>
   <label>Stock<input id="name" type="text" autocapitalize="characters" placeholder="ಉದಾ: TATASTEEL"></label>
-  <label>Entry price (₹)<span class="ew"><input id="ent" class="hot" type="number" inputmode="decimal" min="0" step="0.05"><button type="button" id="costB" class="ib" aria-label="ಪೂರ್ಣ ಖರ್ಚು ನೋಡಿ" title="ಪೂರ್ಣ ಖರ್ಚು"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></button></span></label>
+  <label>Entry price (₹)<span class="ew"><input id="ent" class="hot" type="number" inputmode="decimal" min="0" step="0.05"><button type="button" id="costB" class="ib" aria-label="ಪೂರ್ಣ ಖರ್ಚು ನೋಡಿ" title="ಪೂರ್ಣ ಖರ್ಚು"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6.5 2.75h11a1 1 0 0 1 1 1v17.1l-2.25-1.5-2.25 1.5-2-1.5-2 1.5-2.25-1.5-2.25 1.5V3.75a1 1 0 0 1 1-1z" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9.25 7.25h5.5M9.25 9.75h5.5M11.4 7.25c1.9 0 1.9 4.75 0 4.75H9.25l4.6 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></label>
   <label class="adv">Target %<input id="tp" type="number" inputmode="decimal" min="0.05" step="0.05"></label>
   <label class="adv">Target price (₹)<input id="tgP" type="number" inputmode="decimal" min="0" step="0.05"></label>
   <label class="adv">Stop-loss %<input id="sp" type="number" inputmode="decimal" min="0.05" step="0.05"></label>
@@ -313,9 +325,10 @@ body.simple .grid{grid-template-columns:minmax(0,1fr);max-width:560px;margin-inl
 </div>
 </section>
 <div class="toast" id="toast" role="status"></div>
+<div class="shbg" id="shBg" hidden></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="false" aria-labelledby="shH" hidden>
   <div class="shin">
-    <div class="shtop"><h3 id="shH">ಪೂರ್ಣ ಖರ್ಚು</h3><button type="button" id="shX" class="ghost">Close ✕</button></div>
+    <div class="shtop"><h3 id="shH">ಪೂರ್ಣ ಖರ್ಚು</h3><button type="button" id="shX" class="xb" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
     <div class="fm">
       <label>Stock<input id="sName" type="text" autocapitalize="characters" placeholder="ಉದಾ: TATASTEEL"></label>
       <label>Entry price (₹)<input id="sEnt" class="hot" type="number" inputmode="decimal" min="0" step="0.05"></label>
@@ -347,7 +360,7 @@ function charges(type,bv,sv){
   const gst=0.18*(brk+exc+sebi);
   const dp=type==='d'&&sv>0?20:0;
   const parts={Brokerage:brk,STT:stt,'Exchange fee':exc,GST:gst,'Stamp duty':stamp,'SEBI fee':sebi};
-  if(dp)parts['DP charge']=dp;
+  parts['DP charge']=dp;
   return {parts,total:brk+stt+exc+sebi+stamp+gst+dp};
 }
 const tradeNet=(t,b,s,q)=>(s-b)*q-charges(t,b*q,s*q).total;
@@ -632,8 +645,8 @@ function renderSheet(){
   $('shSum').innerHTML=`<div><span>Shares</span><b>${P.q}</b></div><div><span>ಖರೀದಿ ಮೊತ್ತ</span><b>${inrA(buy)}</b></div><div><span>ಮಾರಾಟ ಮೊತ್ತ (target)</span><b>${inrA(sell)}</b></div><div><span>ಒಟ್ಟು ಖರ್ಚು</span><b class="rose">₹${P.ch.total.toFixed(2)}</b></div><div><span>ಲಾಭ (ಖರ್ಚು ಕಳೆದು)</span><b class="upc">${inr(P.nT)}</b></div><div><span>SL ಆದರೆ ನಷ್ಟ</span><b class="rose">${inr(P.nS)}</b></div>`;
   $('shRows').innerHTML=$('brk').innerHTML;
 }
-$('costB').onclick=()=>{const sh=$('sheet');sh.hidden=false;renderSheet();requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add('open')));$('shX').focus();};
-$('shX').onclick=()=>{const sh=$('sheet');sh.classList.remove('open');setTimeout(()=>{sh.hidden=true;$('costB').focus();},matchMedia('(prefers-reduced-motion: reduce)').matches?0:260);};
+$('costB').onclick=()=>{const sh=$('sheet'),bg=$('shBg');sh.hidden=false;bg.hidden=false;renderSheet();void sh.offsetHeight;sh.classList.add('open');bg.classList.add('open');$('shX').focus({preventScroll:true});};
+$('shX').onclick=()=>{const sh=$('sheet'),bg=$('shBg');sh.classList.remove('open');bg.classList.remove('open');setTimeout(()=>{sh.hidden=true;bg.hidden=true;$('costB').focus({preventScroll:true});},matchMedia('(prefers-reduced-motion: reduce)').matches?0:400);};
 $('sEnt').addEventListener('input',()=>{const v=parseFloat($('sEnt').value);if(v>0){st.ent=v;st.qty=null;all();}});
 $('sName').addEventListener('input',()=>{st.name=$('sName').value.trim().toUpperCase();setv('name',st.name);save();});
 $('sI').onclick=()=>{st.type='i';all();};
