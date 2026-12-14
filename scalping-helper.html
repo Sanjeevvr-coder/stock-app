@@ -144,8 +144,6 @@ body.simple .grid{grid-template-columns:minmax(0,1fr);max-width:560px;margin-inl
   <label class="adv">Stop-loss price (₹)<input id="slP" type="number" inputmode="decimal" min="0" step="0.05"></label>
   <label class="adv">Capital (₹)<input id="cap" type="number" inputmode="decimal" min="0" step="1000"></label>
   <label class="adv">Quantity <span id="qm" class="small"></span><input id="qty" type="number" inputmode="numeric" min="1" step="1"></label>
-  <label class="adv">Risk / trade (%)<input id="risk" type="number" inputmode="decimal" min="0.1" step="0.1"></label>
-  <label class="adv">ದಿನದ max loss (%)<input id="dml" type="number" inputmode="decimal" min="0.1" step="0.1"></label>
 </div>
 
 <div>
@@ -355,7 +353,7 @@ const snap=()=>{hist.push(JSON.stringify(st.log));if(hist.length>30)hist.shift()
 const PRE=[{tp:1,sp:0.5,type:'i'},{tp:0.6,sp:0.3,type:'i'},{tp:5,sp:2.5,type:'d'}];
 document.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{const p=PRE[b.dataset.pre];st.tp=p.tp;st.sp=p.sp;st.type=p.type;if(p.type==='d')st.dir='L';st.qty=null;all();});
 
-const num=['ent','tp','sp','cap','risk','dml'];
+const num=['ent','tp','sp','cap'];
 num.forEach(k=>$(k).addEventListener('input',()=>{const v=parseFloat($(k).value);if(v>0){st[k]=v;if(k!=='tp')st.qty=null;all();}}));
 $('name').addEventListener('input',()=>{st.name=$('name').value.trim().toUpperCase();save();});
 $('qty').addEventListener('input',()=>{const v=parseInt($('qty').value,10);if(v>0){st.qty=v;all();}});
@@ -392,7 +390,7 @@ function renderPlan(){
   $(s.type==='i'?'tI':'tD').classList.add('on');$(s.dir==='L'?'dL':'dS').classList.add('on');
   $('dS').disabled=s.type==='d';
   document.querySelectorAll('[data-pre]').forEach(b=>{const p=PRE[b.dataset.pre];b.classList.toggle('on',p.tp===s.tp&&p.sp===s.sp)});
-  setv('name',s.name);['ent','tp','sp','cap','risk','dml'].forEach(k=>setv(k,s[k]));
+  setv('name',s.name);['ent','tp','sp','cap'].forEach(k=>setv(k,s[k]));
   if(!(s.ent>0))return;
   plan();
   setv('tgP',P.tg.toFixed(2));setv('slP',P.sl.toFixed(2));setv('qty',P.q);
