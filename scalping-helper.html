@@ -42,6 +42,12 @@ button.on,button.pri{background:var(--acc);color:var(--on);border-color:var(--ac
 button.ghost{background:none}
 button:disabled{opacity:.4;cursor:default}
 .ticket{background:var(--bg2);border-radius:14px;padding:clamp(16px,2.5vw,28px)}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;max-width:560px;margin:0 auto}
+body:not(.simple) .pl{max-width:none}
+.pl div{border-radius:12px;padding:12px 14px;background:var(--bg2);border:1px solid var(--line)}
+.pl span{display:block;font-size:14px;color:var(--mut)}
+.pl b{display:block;font:500 clamp(28px,7vw,40px)/1.15 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.pl .up b{color:var(--up)}.pl .dn b{color:var(--rose)}
 .legs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px}
 @media(max-width:480px){.legs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .legs div span{display:block;font-size:14px;color:var(--mut)}
@@ -113,6 +119,10 @@ body.simple .grid{grid-template-columns:minmax(0,1fr);max-width:560px;margin-inl
 <div class="wrap">
 <button class="pri" id="inst" type="button" hidden>Phone ನಲ್ಲಿ App install ಮಾಡಿ</button>
 
+<div class="pl" aria-live="polite">
+  <div class="up"><span>Target ಆದರೆ ಲಾಭ</span><b id="plW">–</b></div>
+  <div class="dn"><span>Stop-loss ಆದರೆ ನಷ್ಟ</span><b id="plL">–</b></div>
+</div>
 <div class="grid">
 <div class="fm">
   <div class="seg full adv" role="group" aria-label="Preset">
@@ -390,8 +400,8 @@ function renderPlan(){
   $('lb1').textContent=s.dir==='L'?'ಖರೀದಿ (entry)':'ಮಾರಾಟ (entry)';
   $('lb2').textContent=s.dir==='L'?'ಮಾರಾಟ (target)':'ಖರೀದಿ (target)';
   $('oE').textContent=px(P.e);$('oQ').textContent=P.q+' shares · '+inrA(P.e*P.q);
-  $('oT').textContent=px(P.tg);$('oTn').textContent='ನಿವ್ವಳ '+inr(P.nT);
-  $('oS').textContent=px(P.sl);$('oSn').textContent='ನಿವ್ವಳ '+inr(P.nS);
+  $('oT').textContent=px(P.tg);$('oTn').textContent=(s.dir==='L'?'+':'−')+s.tp+'%';$('plW').textContent=inr(P.nT);
+  $('oS').textContent=px(P.sl);$('oSn').textContent=(s.dir==='L'?'−':'+')+s.sp+'%';$('plL').textContent=inr(P.nS);
   $('oB').textContent=px(P.be);
   $('oR').textContent=P.rr?'1 : '+P.rr.toFixed(2):'–';
   $('oC').textContent='₹'+P.ch.total.toFixed(0);
